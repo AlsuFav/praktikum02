@@ -3,75 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111122">
   <title>{% if items is defined %}Все задачи{% else %}Конспект из видео{% endif %} · Лист</title>
   <style>{% include 'folio.css' %}</style>
 </head>
 <body>
-<header>
-  <nav aria-label="Основная навигация">
-    <a class="wordmark" href="/">
-      <svg width="35" height="36" viewBox="0 0 35 36" aria-hidden="true">
-        <path fill="#f3b551" d="M1 3h7v29H1z" transform="rotate(-10 7 28)"/>
-        <path fill="currentColor" d="M9 3h24v13Q33 32 9 33Z"/>
-        <path fill="none" stroke="#fcfbf5" stroke-width="2.5" d="M14 10h13m-13 6h9"/>
-      </svg>Лист
-    </a>
-    <a href="/" {% if items is not defined %}aria-current="page"{% endif %}>Новая лекция</a>
-    <a href="/lectures" {% if items is defined %}aria-current="page"{% endif %}>Все задачи</a>
-  </nav>
-</header>
-<main>
-{% if items is not defined %}
-<section class="create">
-  <div class="lead">
-    <p class="eyebrow">ЯНДЕКС ДИСК &nbsp; / &nbsp; MP4</p>
-    <h1>Из лекции<br>в <em>конспект</em></h1>
-    <p class="intro">Укажите ссылку на запись. Мы соберём основные идеи и выводы в PDF на языке лекции.</p>
-    <svg class="wave" viewBox="0 0 355 86" role="img" aria-label="Звуковая волна превращается в строки текста">
-      <g stroke="currentColor" stroke-width="4" stroke-linecap="round">
-      {% for h in [4,8,19,10,6,13,26,32,20,8,3,7,10,5,14,24,17,7,3,9,13,6,3] %}
-        <path d="M{{5+loop.index0*8}} {{43-h}}v{{h*2}}"/>
-      {% endfor %}
-      <path d="M203 43h38m-9-9 9 9-9 9" fill="none" stroke="#b75d29"/>
-      <path d="M269 25h75m-75 18h75m-75 18h47"/>
-      </g>
+<a class="skip" href="#content">Перейти к содержимому</a>
+<header class="rail">
+  <a class="brand" href="/">
+    <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+      <path d="M3 13 20 4l18 9-18 10Z" fill="#ffb687"/>
+      <path d="m3 20 17 9 18-9v5L20 35 3 25Z" fill="#a296ff"/>
+      <path d="m3 13 17 9 18-9v5L20 28 3 18Z" fill="#e1deff"/>
+      <path d="M20 22v6l18-10v-5ZM20 29v6l18-10v-5Z" fill="#8172e8"/>
     </svg>
-  </div>
-  <form action="/lectures" method="post">
-    <h2>Новая лекция</h2>
-    <label for="title">Название лекции</label>
-    <input required id="title" name="title" value="{{title|default('')}}" placeholder="Например, Бинарный поиск">
-    <label for="link">Ссылка на видео</label>
-    <input required id="link" name="link" value="{{link|default('')}}" type="text" inputmode="url" placeholder="https://disk.360.yandex.ru/i/…">
-    <small>Публичный файл MP4 до 150 МиБ</small>
-    {% if alert %}<p role="alert">{{alert}}</p>{% endif %}
-    <button>Создать конспект <span aria-hidden="true">→</span></button>
-    <p class="disclosure">Название, ссылка и PDF будут видны всем посетителям в общем списке.</p>
-  </form>
-</section>
+    Лист
+  </a>
+  <nav aria-label="Основная навигация">
+    <a href="/" {% if items is not defined %}aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/>
+        <path d="m9 15 1-4L18.5 2.5a2.1 2.1 0 0 1 3 3L13 14ZM17 4l3 3"/>
+      </svg>
+      Новая лекция
+    </a>
+    <a href="/lectures" {% if items is defined %}aria-current="page"{% endif %}>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="16" rx="3"/>
+        <path d="M8 9h.1M8 15h.1M12 9h5m-5 6h5"/>
+      </svg>
+      Все задачи
+    </a>
+  </nav>
+  {% include 'horizon.svg' %}
+</header>
+<main id="content" class="{{'journal' if items is defined else 'studio'}}">
+{% if items is not defined %}
+  <section class="composer" aria-labelledby="create-title">
+    {% include 'flight.svg' %}
+    <h1 id="create-title">Конспект из видео</h1>
+    <p class="subtitle">Соберём главное из лекции в PDF на языке записи.</p>
+    <form action="/lectures" method="post">
+      <label for="title">Название лекции</label>
+      <div class="field">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 8V5h14v3M12 5v14m-4 0h8"/>
+        </svg>
+        <input required id="title" name="title" value="{{title|default('')}}" placeholder="Например, Бинарный поиск">
+      </div>
+      <div class="label-row">
+        <label for="link">Ссылка на видео</label>
+        <small id="limit">MP4 до 150 МиБ</small>
+      </div>
+      <div class="field">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="m9 15 6-6m-4-2 2-2a4.25 4.25 0 0 1 6 6l-2 2m-4 4-2 2a4.25 4.25 0 0 1-6-6l2-2"/>
+        </svg>
+        <input required id="link" name="link" value="{{link|default('')}}" type="text" inputmode="url"
+               placeholder="https://disk.360.yandex.ru/i/…" aria-describedby="hint limit">
+      </div>
+      <small id="hint">Используйте публичную ссылку с Яндекс Диска.</small>
+      {% if alert %}<p role="alert">{{alert}}</p>{% endif %}
+      <button class="primary" type="submit">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M10 3c.8 6.7 2.3 8.2 9 9-6.7.8-8.2 2.3-9 9-.8-6.7-2.3-8.2-9-9 6.7-.8 8.2-2.3 9-9Z"/>
+          <path d="M19 1v6m-3-3h6m-2 13v4m-2-2h4"/>
+        </svg>
+        Создать конспект
+      </button>
+      <p class="visibility">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+        </svg>
+        Название, ссылка и PDF будут видны всем посетителям.
+      </p>
+    </form>
+  </section>
 {% else %}
-<section class="journal">
-  <div class="heading"><h1>Все задачи <sup>{{items|length}}</sup></h1><a class="outline" href="/lectures">↻ Обновить</a></div>
-  <p class="muted">Сначала новые · Время московское · Обновите страницу для проверки статуса</p>
-  {% for item in items %}
-  <article id="{{item.ticket}}" data-phase="{{item.phase}}">
-    <div class="info">
-      <div class="meta">{{date(item.created)}} <code>ID {{item.ticket}}</code></div>
-      <h2>{{item.title}}</h2>
-      {% if valid(item.link) %}<a class="origin" href="{{item.link}}" target="_blank" rel="noopener noreferrer">{{item.link}}</a>{% else %}<span class="origin">{{item.link}}</span>{% endif %}
+  <section class="log" aria-labelledby="all-title">
+    <div class="toolbar">
+      <h1 id="all-title">Все задачи <span class="count">{{items|length}}</span></h1>
+      <a class="refresh" href="/lectures">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/>
+        </svg>
+        Обновить
+      </a>
+    </div>
+    <p class="subtitle">Сначала новые · Время московское · Обновите страницу для проверки статуса</p>
+    {% if items %}
+    <div class="columns" aria-hidden="true">
+      <span>Лекция и источник</span><span>Создана</span><span>Статус</span><span>Документ</span>
+    </div>
+    {% endif %}
+    {% for item in items %}
+    <article id="{{item.ticket}}" data-phase="{{item.phase}}" aria-labelledby="title-{{item.ticket}}">
+      <div class="subject">
+        <h2 id="title-{{item.ticket}}">{{item.title}}</h2>
+        {% if valid(item.link) %}<a class="source" href="{{item.link}}" target="_blank" rel="noopener noreferrer">{{item.link}}</a>{% else %}<span class="source">{{item.link}}</span>{% endif %}
+        <code>ID {{item.ticket}}</code>
+      </div>
+      <div class="timing">
+        <span>{{date(item.created)}}</span>
+        <small>{{'Заняло' if item.finished is defined else 'Прошло'}} {{elapsed(item)}}</small>
+      </div>
+      <div class="progress">
+        <strong class="status {{item.phase}}">{{labels[item.phase]}}</strong>
+        {% if item.phase in details %}<small>{{details[item.phase]}}</small>{% endif %}
+      </div>
+      {% if item.phase == 'ready' %}
+      <a class="download" href="/download?id={{item.ticket}}" download>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2"/>
+        </svg>
+        Скачать PDF
+      </a>
+      {% endif %}
       {% if item.phase == 'failed' %}<p role="alert">{{item.error}}</p>{% endif %}
+    </article>
+    {% else %}
+    <div class="empty">
+      {% include 'flight.svg' %}
+      <h2>Пока нет задач</h2>
+      <p class="subtitle">Здесь появятся статусы лекций и готовые конспекты.</p>
+      <a class="primary" href="/">Добавить первую запись</a>
     </div>
-    <div class="state">
-      <strong class="{{item.phase}}">{{labels[item.phase]}}</strong>
-      {% if item.phase in details %}<small>{{details[item.phase]}}</small>{% endif %}
-      <small>{{'Заняло' if item.finished is defined else 'Прошло'}} {{elapsed(item)}}</small>
-      {% if item.phase == 'ready' %}<a class="save" href="/download?id={{item.ticket}}" download>Скачать PDF ↓</a>{% endif %}
-    </div>
-  </article>
-  {% else %}
-    <div class="empty"><h2>Здесь появятся лекции</h2><a href="/">Добавить первую запись →</a></div>
-  {% endfor %}
-</section>
+    {% endfor %}
+  </section>
 {% endif %}
 </main>
 </body>

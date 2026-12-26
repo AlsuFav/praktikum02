@@ -26,24 +26,46 @@ def install_fonts():
 def compose(job, note):
     install_fonts()
     buffer = BytesIO()
-    ink, green = "#152E29", "#12634F"
+    ink = colors.HexColor("#1B1B36")
+    violet = colors.HexColor("#6454B8")
+    muted = colors.HexColor("#605F7A")
+    width, height = A4
+    inset = 64
     book = SimpleDocTemplate(buffer, pagesize=A4, title=job["title"], author="Лист",
-                             topMargin=100, bottomMargin=78, leftMargin=52, rightMargin=52)
-    headline = ParagraphStyle("main", fontName="Display", fontSize=23, leading=30, textColor=colors.HexColor(ink))
-    prose = ParagraphStyle("prose", fontName="Text", fontSize=11, leading=17.5, spaceAfter=12,
-                           textColor=colors.HexColor(ink), allowOrphans=False, allowWidows=False)
+                             topMargin=110, bottomMargin=78, leftMargin=inset - 6, rightMargin=inset - 6)
+    headline = ParagraphStyle("main", fontName="Display", fontSize=26, leading=33, textColor=ink)
+    prose = ParagraphStyle("prose", fontName="Text", fontSize=11.5, leading=18, spaceAfter=13,
+                           textColor=ink, allowOrphans=False, allowWidows=False)
 
     def margin(page, doc):
-        page.setFillColor(colors.HexColor(green))
-        page.setFont("Display", 13)
-        page.drawString(58, 778, "Лист")
+        page.saveState()
+        page.setFillColor(colors.white)
+        page.rect(0, 0, width, height, stroke=0, fill=1)
+        # Stacked sheets from the site's wordmark, on a white page for printing.
+        y = height - 61
+        for offset, tint in ((-5, violet), (0, colors.HexColor("#B4AAFF")),
+                             (5, colors.HexColor("#FFAE80"))):
+            sheet = page.beginPath()
+            sheet.moveTo(inset, y + offset)
+            sheet.lineTo(inset + 12, y + offset + 6)
+            sheet.lineTo(inset + 24, y + offset)
+            sheet.lineTo(inset + 12, y + offset - 6)
+            sheet.close()
+            page.setFillColor(tint)
+            page.drawPath(sheet, fill=1, stroke=0)
+        page.setFillColor(ink)
+        page.setFont("Display", 16)
+        page.drawString(inset + 32, y - 5, "Лист")
+        page.setFillColor(muted)
         page.setFont("Text", 9)
-        page.drawRightString(537, 778, "КОНСПЕКТ ЛЕКЦИИ")
-        page.setStrokeColor(colors.HexColor("#ABD3BF"))
-        page.line(58, 765, 537, 765)
-        page.line(58, 62, 537, 62)
-        page.drawString(58, 43, "ID  " + job["ticket"])
-        page.drawRightString(537, 43, str(doc.page))
+        page.drawString(inset + 94, y - 4, "КОНСПЕКТ ЛЕКЦИИ")
+        page.drawString(inset, 41, "ID  " + job["ticket"])
+        page.setFillColor(colors.HexColor("#EFECFF"))
+        page.circle(width - inset - 13, 44, 13, stroke=0, fill=1)
+        page.setFont("Display", 10)
+        page.setFillColor(violet)
+        page.drawCentredString(width - inset - 13, 40.5, str(doc.page))
+        page.restoreState()
 
     content = [Paragraph(escape(job["title"]), headline), Spacer(1, 21)]
     content.extend(Paragraph(escape(p.strip()), prose) for p in note.splitlines() if p.strip())

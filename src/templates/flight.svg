@@ -1,0 +1,46 @@
+<svg class="flight" viewBox="0 0 540 164" aria-hidden="true" fill="none">
+  <defs>
+    <linearGradient id="wing" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fffdf8"/><stop offset="1" stop-color="#bdb6ff"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".85" y1=".1" x2=".34" y2=".86">
+      <stop stop-color="#efebff"/><stop offset="1" stop-color="#9c8fff"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0" y1=".7" x2="1" y2=".2">
+      <stop stop-color="#a392ff" stop-opacity="0"/><stop offset=".62" stop-color="#bdafff"/>
+      <stop offset="1" stop-color="#ffbf9d"/>
+    </linearGradient>
+    <radialGradient id="peach" cx=".2" cy=".2" r=".9">
+      <stop stop-color="#ffe2b7"/><stop offset=".55" stop-color="#ffa486"/><stop offset="1" stop-color="#bb6e9a"/>
+    </radialGradient>
+    <path id="glint" d="M0-9Q1-1 7 0 1 1 0 9-1 1-7 0-1-1 0-9Z"/>
+  </defs>
+  <g fill="#c1b6ff">
+    <use href="#glint" x="125" y="72"/><use href="#glint" transform="translate(355 95) scale(.8)"/>
+    <use href="#glint" transform="translate(250 27) scale(.5)"/>
+    <circle cx="65" cy="91" r="1.8"/><circle cx="174" cy="33" r="1.6"/>
+    <circle cx="408" cy="117" r="2"/><circle cx="493" cy="74" r="1.6"/>
+    <circle cx="89" cy="52" r="1" opacity=".6"/><circle cx="379" cy="53" r="1.5"/>
+    <circle cx="213" cy="118" r="1.5"/><circle cx="458" cy="97" r="1" opacity=".8"/>
+  </g>
+  <g fill="#ffc093">
+    <use href="#glint" transform="translate(420 44) scale(1.15)"/>
+    <use href="#glint" transform="translate(187 56) scale(.65)"/>
+    <circle cx="317" cy="140" r="1.6"/><circle cx="111" cy="110" r="1.5"/>
+  </g>
+  <path d="M15 124C91 148 179 143 185 106 190 76 139 87 154 116 171 149 219 147 253 109"
+        stroke="url(#orbit)" stroke-width="2.1" stroke-dasharray="4 7" stroke-linecap="round"/>
+  <g transform="translate(271 74) rotate(-8)">
+    <path d="m-30 6 10 41L61-44Z" fill="#8274de"/>
+    <path d="M-20 47-7 17 61-44Z" fill="#534aa8"/>
+    <path d="M-66-12 61-44-30 7Z" fill="url(#wing)"/>
+    <path d="m-15 17 76-61-32 99Z" fill="url(#fold)"/>
+    <path d="m-15 17 76-61-65 61-16 30Z" fill="#b3a9ff"/>
+    <path d="m-15 17 44 38" stroke="#dedaff" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(402 82) rotate(-22)">
+    <ellipse rx="27" ry="6" stroke="#e9b5b4" stroke-width="1.7"/>
+    <circle r="16" fill="url(#peach)"/>
+    <path d="M-27 0c0 8 54 8 54 0" stroke="#ffdfbd" stroke-width="2"/>
+  </g>
+</svg>

@@ -3,6 +3,7 @@ import base64
 import json
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -14,26 +15,54 @@ PROJECT = Path(__file__).resolve().parents[1]
 ENDPOINT = "https://container-registry.api.cloud.yandex.net/container-registry/v1/images"
 
 
-def publish(tag):
+def build_environment(folder):
+    """Keep the CLI plugin available without using or modifying saved Docker credentials."""
     env = os.environ.copy()
     token = env.pop("YC_TOKEN")
-    subprocess.run(["docker", "build", "--platform=linux/amd64", "--provenance=false",
-                    "--load", "-t", tag, "."], cwd=PROJECT, env=env, check=True)
+    original_config = Path(env.get("DOCKER_CONFIG") or Path.home() / ".docker")
     if not env.get("DOCKER_HOST"):
         env["DOCKER_HOST"] = subprocess.check_output(
             ["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
             env=env, text=True).strip()
-    env.pop("DOCKER_CONTEXT", None)
+    for key in ("DOCKER_CONTEXT", "BUILDX_BUILDER", "BUILDX_CONFIG", "BUILDKIT_HOST"):
+        env.pop(key, None)
+    env["DOCKER_CONFIG"] = str(folder)
+    credential = base64.b64encode(f"iam:{token}".encode()).decode()
+    config = {"auths": {"cr.yandex": {"auth": credential}}}
+    plugin_dir = original_config / "cli-plugins"
+    if (plugin_dir / "docker-buildx").is_file():
+        config["cliPluginsExtraDirs"] = [str(plugin_dir)]
+    with (Path(folder) / "config.json").open("x") as handle:
+        os.fchmod(handle.fileno(), 0o600)
+        json.dump(config, handle)
+    return env
+
+
+def publish(tag):
+    # Docker Desktop remembers source registries for layers in its local image
+    # store. A previous Terraform destroy may have deleted that source registry.
+    # A disposable BuildKit instance exports straight to the current registry.
+    builder = "folio-" + secrets.token_hex(6)
     with tempfile.TemporaryDirectory() as folder:
-        env["DOCKER_CONFIG"] = folder
-        credential = base64.b64encode(f"iam:{token}".encode()).decode()
-        Path(folder, "config.json").write_text(json.dumps({"auths": {"cr.yandex": {"auth": credential}}}))
-        for attempt in range(3):
-            if attempt:
-                time.sleep(5)
-            if subprocess.call(["docker", "push", tag], env=env) == 0:
-                return
-    sys.exit("Не удалось отправить образ в реестр.")
+        env = build_environment(folder)
+        cmd = ["docker", "buildx"]
+        subprocess.run(cmd + ["create", "--driver", "docker-container", "--name", builder],
+                       env=env, check=True)
+        try:
+            print(f"Публикация через временный BuildKit: {tag}", flush=True)
+            build = cmd + ["build", "--builder", builder, "--platform=linux/amd64",
+                           "--provenance=false", "--output=type=registry,oci-mediatypes=false",
+                           "--progress=plain", "--tag", tag, "."]
+            for attempt in range(3):
+                if attempt:
+                    time.sleep(5)
+                if subprocess.run(build, cwd=PROJECT, env=env).returncode == 0:
+                    return
+            sys.exit("Не удалось опубликовать образ. См. сообщение BuildKit выше.")
+        finally:
+            result = subprocess.run(cmd + ["rm", "--force", builder], env=env)
+            if result.returncode:
+                print(f"Не удалось убрать временный сборщик {builder}.", file=sys.stderr)
 
 
 def send(url, method="GET"):

@@ -2,7 +2,7 @@
 export PATH="$HOME/yandex-cloud/bin:/opt/homebrew/bin:/usr/bin:/usr/local/bin:$PATH"
 
 folio_session() {
-    local cloud_id folder_id folder_result token folder_name
+    local cloud_id folder_id folder_result token folder_name cmd
     for cmd in yc terraform docker python3; do
         command -v "$cmd" >/dev/null || { echo "Не найдена команда $cmd" >&2; return 1; }
     done

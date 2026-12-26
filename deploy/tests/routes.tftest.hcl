@@ -9,11 +9,11 @@ variables {
 run "safety" {
   command = plan
   assert {
-    condition     = toset(keys(local.routes)) == toset(["/", "/lectures", "/download"]) && yandex_function_trigger.clock.container[0].path == "/internal/tick"
+    condition     = toset(keys(local.routes)) == toset(["/", "/lectures", "/download"]) && one(yandex_function_trigger.clock.container).path == "/internal/tick"
     error_message = "Проверьте разделение пользовательских и служебных путей."
   }
   assert {
-    condition     = alltrue([for f in yandex_storage_bucket.archive.anonymous_access_flags : !f.read && !f.list && !f.config_read]) && alltrue([for r in yandex_storage_bucket.archive.lifecycle_rule : r.filter[0].prefix == "processing/" && r.expiration[0].days == 1])
+    condition     = alltrue([for f in yandex_storage_bucket.archive.anonymous_access_flags : !f.read && !f.list && !f.config_read]) && alltrue([for r in yandex_storage_bucket.archive.lifecycle_rule : one(r.filter).prefix == "processing/" && one(r.expiration).days == 1])
     error_message = "Правило удаления должно применяться только к временным данным приватного бакета."
   }
   assert {

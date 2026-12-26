@@ -74,7 +74,8 @@ class Inbox:
             tx = session.transaction(ydb.SerializableReadWrite())
             found = tx.execute(read, key)[0].rows
             current = json.loads(found[0].payload) if found else None
-            if (current and current["version"]) != expected:
+            version = current["version"] if current is not None else None
+            if version != expected:
                 tx.rollback()
                 return current == row
             tx.execute(write, params, commit_tx=True)

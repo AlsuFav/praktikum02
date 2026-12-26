@@ -107,6 +107,7 @@ def audit():
             try:
                 get(file)
             except HTTPError as e:
+                e.close()
                 if e.code not in (401, 403, 404):
                     raise
                 print("  Без авторизации HTTP", e.code)

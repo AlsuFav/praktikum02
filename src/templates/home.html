@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if items is defined %}Все задачи{% else %}Конспект из видео{% endif %} · Лист</title>
+  <style>{% include 'folio.css' %}</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Основная навигация">
+    <a class="wordmark" href="/">
+      <svg width="35" height="36" viewBox="0 0 35 36" aria-hidden="true">
+        <path fill="#f3b551" d="M1 3h7v29H1z" transform="rotate(-10 7 28)"/>
+        <path fill="currentColor" d="M9 3h24v13Q33 32 9 33Z"/>
+        <path fill="none" stroke="#fcfbf5" stroke-width="2.5" d="M14 10h13m-13 6h9"/>
+      </svg>Лист
+    </a>
+    <a href="/" {% if items is not defined %}aria-current="page"{% endif %}>Новая лекция</a>
+    <a href="/lectures" {% if items is defined %}aria-current="page"{% endif %}>Все задачи</a>
+  </nav>
+</header>
+<main>
+{% if items is not defined %}
+<section class="create">
+  <div class="lead">
+    <p class="eyebrow">ЯНДЕКС ДИСК &nbsp; / &nbsp; MP4</p>
+    <h1>Из лекции<br>в <em>конспект</em></h1>
+    <p class="intro">Укажите ссылку на запись. Мы соберём основные идеи и выводы в PDF на языке лекции.</p>
+    <svg class="wave" viewBox="0 0 355 86" role="img" aria-label="Звуковая волна превращается в строки текста">
+      <g stroke="currentColor" stroke-width="4" stroke-linecap="round">
+      {% for h in [4,8,19,10,6,13,26,32,20,8,3,7,10,5,14,24,17,7,3,9,13,6,3] %}
+        <path d="M{{5+loop.index0*8}} {{43-h}}v{{h*2}}"/>
+      {% endfor %}
+      <path d="M203 43h38m-9-9 9 9-9 9" fill="none" stroke="#b75d29"/>
+      <path d="M269 25h75m-75 18h75m-75 18h47"/>
+      </g>
+    </svg>
+  </div>
+  <form action="/lectures" method="post">
+    <h2>Новая лекция</h2>
+    <label for="title">Название лекции</label>
+    <input required id="title" name="title" value="{{title|default('')}}" placeholder="Например, Бинарный поиск">
+    <label for="link">Ссылка на видео</label>
+    <input required id="link" name="link" value="{{link|default('')}}" type="text" inputmode="url" placeholder="https://disk.360.yandex.ru/i/…">
+    <small>Публичный файл MP4 до 150 МиБ</small>
+    {% if alert %}<p role="alert">{{alert}}</p>{% endif %}
+    <button>Создать конспект <span aria-hidden="true">→</span></button>
+    <p class="disclosure">Название, ссылка и PDF будут видны всем посетителям в общем списке.</p>
+  </form>
+</section>
+{% else %}
+<section class="journal">
+  <div class="heading"><h1>Все задачи <sup>{{items|length}}</sup></h1><a class="outline" href="/lectures">↻ Обновить</a></div>
+  <p class="muted">Сначала новые · Время московское · Обновите страницу для проверки статуса</p>
+  {% for item in items %}
+  <article id="{{item.ticket}}" data-phase="{{item.phase}}">
+    <div class="info">
+      <div class="meta">{{date(item.created)}} <code>ID {{item.ticket}}</code></div>
+      <h2>{{item.title}}</h2>
+      {% if valid(item.link) %}<a class="origin" href="{{item.link}}" target="_blank" rel="noopener noreferrer">{{item.link}}</a>{% else %}<span class="origin">{{item.link}}</span>{% endif %}
+      {% if item.phase == 'failed' %}<p role="alert">{{item.error}}</p>{% endif %}
+    </div>
+    <div class="state">
+      <strong class="{{item.phase}}">{{labels[item.phase]}}</strong>
+      {% if item.phase in details %}<small>{{details[item.phase]}}</small>{% endif %}
+      <small>{{'Заняло' if item.finished is defined else 'Прошло'}} {{elapsed(item)}}</small>
+      {% if item.phase == 'ready' %}<a class="save" href="/download?id={{item.ticket}}" download>Скачать PDF ↓</a>{% endif %}
+    </div>
+  </article>
+  {% else %}
+    <div class="empty"><h2>Здесь появятся лекции</h2><a href="/">Добавить первую запись →</a></div>
+  {% endfor %}
+</section>
+{% endif %}
+</main>
+</body>
+</html>

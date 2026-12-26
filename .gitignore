@@ -1,0 +1,16 @@
+.build/
+.terraform/
+*.tfplan
+*.tfstate*
+*.tfvars*
+*.pem
+.env*
+*.key
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+.venv/
+*.mp4
+*.ogg
+*.pdf
